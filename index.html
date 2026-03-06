@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hydropneumatic System – Building Diagram</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0e1a;
+    color: #c8d8f0;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #00c8ff;
+    text-shadow: 0 0 20px rgba(0,200,255,0.4);
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: #4a7a9b;
+    letter-spacing: 2px;
+    margin-bottom: 28px;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-bottom: 28px;
+    padding: 14px 18px;
+    background: rgba(0,30,60,0.6);
+    border: 1px solid rgba(0,150,220,0.2);
+    border-radius: 6px;
+  }
+  .leg-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; }
+  .leg-line {
+    width: 32px; height: 4px; border-radius: 2px;
+  }
+  .leg-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; font-weight: 700;
+  }
+
+  /* ── MAIN DIAGRAM WRAPPER ── */
+  .diagram-container {
+    display: flex;
+    gap: 0;
+    align-items: flex-end;
+  }
+
+  /* ── BUILDING ── */
+  .building {
+    flex: 1;
+    display: flex;
+    flex-direction: column-reverse; /* B1 at bottom */
+    border: 2px solid rgba(0,180,255,0.35);
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .floor {
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid rgba(0,150,220,0.25);
+    position: relative;
+    transition: background 0.2s;
+    cursor: default;
+    min-height: 70px;
+  }
+  .floor:hover { background: rgba(0,150,255,0.07); }
+
+  /* floor label */
+  .floor-label {
+    width: 52px;
+    min-width: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,20,50,0.7);
+    border-right: 1px solid rgba(0,150,220,0.2);
+    padding: 6px 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: #5a9fcc;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .floor-label .fl-num {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #00c8ff;
+  }
+
+  /* room illustration */
+  .floor-room {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    position: relative;
+    gap: 10px;
+  }
+
+  /* zone stripe */
+  .zone-stripe {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+
+  /* pipe column */
+  .pipe-col {
+    width: 80px;
+    min-width: 80px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* SVG pipes running through the building */
+  .pipe-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  /* fixture icons */
+  .fixtures {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    align-items: center;
+  }
+  .fixture {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 2px; font-size: 0.6rem; color: #6a9fcc;
+    transition: color 0.2s;
+  }
+  .fixture:hover { color: #00e5ff; }
+  .fixture svg { width: 22px; height: 22px; }
+
+  /* PRV / branch component */
+  .component-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,160,0,0.12);
+    border: 1px solid rgba(255,160,0,0.35);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 0.7rem;
+    color: #ffb830;
+    white-space: nowrap;
+  }
+  .component-badge.green {
+    background: rgba(0,220,120,0.1);
+    border-color: rgba(0,220,120,0.35);
+    color: #00dc78;
+  }
+  .component-badge.blue {
+    background: rgba(0,180,255,0.1);
+    border-color: rgba(0,180,255,0.35);
+    color: #00c8ff;
+  }
+
+  .pressure-chip {
+    margin-left: auto;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: #4a8faa;
+    background: rgba(0,40,80,0.6);
+    padding: 3px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,100,160,0.3);
+    white-space: nowrap;
+  }
+
+  /* ── RIGHT SIDE: PUMP ROOM ── */
+  .pump-room {
+    width: 200px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    margin-left: 16px;
+  }
+
+  .pump-room-box {
+    width: 100%;
+    background: rgba(0,15,40,0.85);
+    border: 1.5px solid rgba(0,150,220,0.4);
+    border-radius: 8px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 20px;
+  }
+  .pump-room-title {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #3a7a9b;
+    font-family: 'Share Tech Mono', monospace;
+    text-align: center;
+    border-bottom: 1px solid rgba(0,100,160,0.3);
+    padding-bottom: 8px;
+  }
+
+  .pr-component {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,100,160,0.25);
+    background: rgba(0,25,55,0.7);
+    font-size: 0.78rem;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pr-component:hover {
+    border-color: rgba(0,200,255,0.5);
+    background: rgba(0,60,120,0.5);
+    box-shadow: 0 0 12px rgba(0,180,255,0.15);
+  }
+  .pr-component svg { flex-shrink: 0; }
+  .pr-component .pr-name { font-weight: 600; color: #90c8e8; }
+  .pr-component .pr-detail { font-size: 0.65rem; color: #4a7a9b; font-family: 'Share Tech Mono', monospace; }
+
+  /* animated water flow dots */
+  @keyframes flowDown {
+    0% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -40; }
+  }
+  @keyframes flowUp {
+    0% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 40; }
+  }
+  .flow-supply { animation: flowDown 1.2s linear infinite; }
+  .flow-return { animation: flowUp 1.5s linear infinite; }
+
+  /* pump animation */
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .pump-spin { animation: spin 2s linear infinite; transform-origin: center; }
+
+  /* pressure gauge animation */
+  @keyframes gaugeNeedle {
+    0%, 100% { transform: rotate(-30deg); }
+    50% { transform: rotate(20deg); }
+  }
+  .gauge-needle { animation: gaugeNeedle 3s ease-in-out infinite; transform-origin: bottom center; }
+
+  /* blinking status dot */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  .status-on { animation: blink 1.5s ease-in-out infinite; fill: #00ff88; }
+
+  .zone-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    padding: 4px 2px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: rgba(0,20,50,0.95);
+    border: 1px solid rgba(0,180,255,0.4);
+    color: #c8e8ff;
+    font-size: 0.75rem;
+    padding: 8px 12px;
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 999;
+    max-width: 220px;
+    display: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .tooltip strong { color: #00c8ff; display: block; margin-bottom: 3px; }
+
+  /* basement */
+  .basement-label {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: #3a6a8a;
+    padding: 4px 0 0;
+    letter-spacing: 2px;
+  }
+
+  .ground-line {
+    height: 6px;
+    background: linear-gradient(90deg, transparent, #1a4a6a, #2a6a9a, #1a4a6a, transparent);
+    margin: 4px 0;
+    border-radius: 3px;
+  }
+
+  /* Water level animation in cistern */
+  @keyframes waterWave {
+    0%, 100% { d: path("M0,8 Q20,4 40,8 Q60,12 80,8 L80,30 L0,30 Z"); }
+    50% { d: path("M0,10 Q20,6 40,10 Q60,14 80,10 L80,30 L0,30 Z"); }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <h1>Hydropneumatic System</h1>
+  <div class="subtitle">// BUILDING WATER SUPPLY SCHEMATIC · ALL FLOORS · REAL-TIME SIMULATION</div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="leg-item">
+      <div class="leg-line" style="background:#00c8ff;"></div>
+      <span>Supply (Main Riser)</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-line" style="background:#ff6040;"></div>
+      <span>Hot Water Line</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-line" style="background:#ffd700; height:2px; border-top: 2px dashed #ffd700; background:none;"></div>
+      <span>Branch Supply</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-dot" style="background:rgba(255,160,0,0.2);border:1px solid #ffb830;color:#ffb830;">PRV</div>
+      <span>Pressure Reducing Valve</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-dot" style="background:rgba(0,220,120,0.2);border:1px solid #00dc78;color:#00dc78;">CV</div>
+      <span>Check Valve</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-dot" style="background:rgba(0,150,255,0.2);border:1px solid #00aaff;color:#00aaff;">M</div>
+      <span>Water Meter</span>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:20px; align-items:flex-start;">
+
+    <!-- BUILDING DIAGRAM -->
+    <div style="flex:1; display:flex; flex-direction:column;">
+
+      <!-- ROOF -->
+      <div style="text-align:center; padding:8px; background:rgba(0,40,80,0.5); border:1px solid rgba(0,150,220,0.3); border-bottom:none; border-radius:6px 6px 0 0; font-size:0.7rem; letter-spacing:2px; color:#3a7a9b; font-family:'Share Tech Mono',monospace;">
+        ▲ ROOF — OVERHEAD TANK (EMERGENCY BACKUP) ▲
+      </div>
+
+      <!-- BUILDING FLOORS -->
+      <div class="building" id="building">
+        <!-- floors rendered by JS -->
+      </div>
+
+      <!-- GROUND -->
+      <div class="ground-line"></div>
+      <div class="basement-label">— GRADE LEVEL —</div>
+
+      <!-- UNDERGROUND CISTERN -->
+      <div style="margin-top:8px; border:1.5px solid rgba(0,100,180,0.4); border-radius:0 0 8px 8px; background:rgba(0,10,30,0.8); padding:14px 18px; display:flex; align-items:center; gap:20px;">
+        <svg width="80" height="50" viewBox="0 0 80 50">
+          <rect x="2" y="2" width="76" height="46" rx="4" fill="none" stroke="rgba(0,150,220,0.4)" stroke-width="1.5"/>
+          <!-- water -->
+          <clipPath id="cisternClip"><rect x="2" y="2" width="76" height="46" rx="4"/></clipPath>
+          <rect x="2" y="20" width="76" height="28" fill="rgba(0,100,200,0.35)" clip-path="url(#cisternClip)"/>
+          <!-- wave -->
+          <path d="M2,20 Q22,15 40,20 Q58,25 78,20" fill="none" stroke="rgba(0,180,255,0.6)" stroke-width="1.5">
+            <animate attributeName="d" dur="2s" repeatCount="indefinite"
+              values="M2,20 Q22,15 40,20 Q58,25 78,20;M2,22 Q22,17 40,22 Q58,27 78,22;M2,20 Q22,15 40,20 Q58,25 78,20"/>
+          </path>
+          <text x="40" y="38" text-anchor="middle" fill="rgba(0,180,255,0.7)" font-size="7" font-family="Share Tech Mono,monospace">CISTERN</text>
+        </svg>
+        <div>
+          <div style="font-size:0.85rem; font-weight:700; color:#00c8ff; letter-spacing:1px;">Underground Storage Cistern</div>
+          <div style="font-size:0.7rem; color:#4a7a9b; font-family:'Share Tech Mono',monospace; margin-top:2px;">Capacity: 50,000 L · Depth: -2.5m</div>
+          <div style="font-size:0.7rem; color:#3a9a6a; margin-top:4px;">● Municipal Supply Inlet &nbsp; ● Float Valve &nbsp; ● Overflow</div>
+        </div>
+        <!-- supply arrow up -->
+        <div style="margin-left:auto; display:flex; flex-direction:column; align-items:center; gap:4px;">
+          <svg width="20" height="40" viewBox="0 0 20 40">
+            <line x1="10" y1="38" x2="10" y2="4" stroke="#00c8ff" stroke-width="2.5"/>
+            <polygon points="10,0 4,10 16,10" fill="#00c8ff"/>
+            <line x1="10" y1="10" x2="10" y2="38" stroke="#00c8ff" stroke-width="2.5"
+              stroke-dasharray="6 4" stroke-dashoffset="0">
+              <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1s" repeatCount="indefinite"/>
+            </line>
+          </svg>
+          <span style="font-size:0.6rem; color:#4a7a9b; font-family:'Share Tech Mono',monospace;">TO PUMPS</span>
+        </div>
+      </div>
+
+    </div><!-- end building col -->
+
+    <!-- PUMP ROOM PANEL -->
+    <div class="pump-room">
+      <div class="pump-room-box">
+        <div class="pump-room-title">⚙ PUMP ROOM</div>
+
+        <!-- Duty Pump -->
+        <div class="pr-component" data-tip="Duty Pump: Main centrifugal pump. Activates when pressure drops below cut-in (3.5 bar). 7.5 kW motor.">
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="16" fill="rgba(0,60,120,0.6)" stroke="rgba(0,150,220,0.5)" stroke-width="1.5"/>
+            <g class="pump-spin">
+              <path d="M18,6 Q24,12 18,18 Q12,12 18,6" fill="rgba(0,180,255,0.5)"/>
+              <path d="M30,18 Q24,24 18,18 Q24,12 30,18" fill="rgba(0,180,255,0.4)"/>
+              <path d="M18,30 Q12,24 18,18 Q24,24 18,30" fill="rgba(0,180,255,0.3)"/>
+              <path d="M6,18 Q12,12 18,18 Q12,24 6,18" fill="rgba(0,180,255,0.35)"/>
+            </g>
+            <circle cx="18" cy="18" r="3" fill="#00c8ff"/>
+            <circle cx="29" cy="18" r="2" class="status-on"/>
+          </svg>
+          <div>
+            <div class="pr-name">Duty Pump P1</div>
+            <div class="pr-detail">7.5 kW · 3-phase</div>
+            <div style="font-size:0.62rem; color:#00dc78; margin-top:1px;">● RUNNING</div>
+          </div>
+        </div>
+
+        <!-- Standby Pump -->
+        <div class="pr-component" data-tip="Standby Pump: Auto-starts if duty pump fails or flow demand exceeds single pump capacity.">
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="16" fill="rgba(0,40,80,0.5)" stroke="rgba(60,100,140,0.4)" stroke-width="1.5"/>
+            <g style="opacity:0.4">
+              <path d="M18,6 Q24,12 18,18 Q12,12 18,6" fill="rgba(0,180,255,0.5)"/>
+              <path d="M30,18 Q24,24 18,18 Q24,12 30,18" fill="rgba(0,180,255,0.4)"/>
+              <path d="M18,30 Q12,24 18,18 Q24,24 18,30" fill="rgba(0,180,255,0.3)"/>
+              <path d="M6,18 Q12,12 18,18 Q12,24 6,18" fill="rgba(0,180,255,0.35)"/>
+            </g>
+            <circle cx="18" cy="18" r="3" fill="#4a7a9b"/>
+            <circle cx="29" cy="18" r="2" fill="#ffb830" style="opacity:0.8;"/>
+          </svg>
+          <div>
+            <div class="pr-name">Standby Pump P2</div>
+            <div class="pr-detail">7.5 kW · 3-phase</div>
+            <div style="font-size:0.62rem; color:#ffb830; margin-top:1px;">◌ STANDBY</div>
+          </div>
+        </div>
+
+        <!-- Jockey Pump -->
+        <div class="pr-component" data-tip="Jockey (Pressure Maintenance) Pump: Small pump that maintains system pressure between main pump cycles. Runs frequently for short durations.">
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="16" fill="rgba(40,0,80,0.5)" stroke="rgba(160,80,220,0.4)" stroke-width="1.5"/>
+            <g style="animation: spin 1s linear infinite; transform-origin:18px 18px;">
+              <path d="M18,8 Q22,13 18,18 Q14,13 18,8" fill="rgba(180,80,255,0.6)"/>
+              <path d="M28,18 Q23,22 18,18 Q23,14 28,18" fill="rgba(180,80,255,0.5)"/>
+              <path d="M18,28 Q14,23 18,18 Q22,23 18,28" fill="rgba(180,80,255,0.4)"/>
+              <path d="M8,18 Q13,14 18,18 Q13,22 8,18" fill="rgba(180,80,255,0.45)"/>
+            </g>
+            <circle cx="18" cy="18" r="3" fill="#c060ff"/>
+            <circle cx="29" cy="18" r="2" style="fill:#c060ff; animation: blink 0.8s ease-in-out infinite;"/>
+          </svg>
+          <div>
+            <div class="pr-name">Jockey Pump P3</div>
+            <div class="pr-detail">1.1 kW · single</div>
+            <div style="font-size:0.62rem; color:#c060ff; margin-top:1px;">● CYCLING</div>
+          </div>
+        </div>
+
+        <!-- Hydropneumatic Tank -->
+        <div class="pr-component" data-tip="Hydropneumatic Pressure Tank: Bladder-type, 500L. Air pre-charge: 2.5 bar. Cut-in: 3.5 bar, Cut-out: 5.5 bar. Reduces pump cycling.">
+          <svg width="36" height="50" viewBox="0 0 36 50">
+            <ellipse cx="18" cy="6" rx="15" ry="5" fill="rgba(0,60,120,0.5)" stroke="rgba(0,150,220,0.5)" stroke-width="1.5"/>
+            <rect x="3" y="6" width="30" height="36" fill="rgba(0,40,90,0.5)" stroke="rgba(0,150,220,0.5)" stroke-width="1.5"/>
+            <!-- air section -->
+            <rect x="3" y="6" width="30" height="16" fill="rgba(100,180,255,0.12)"/>
+            <text x="18" y="17" text-anchor="middle" fill="rgba(100,180,255,0.6)" font-size="5.5" font-family="Share Tech Mono,monospace">AIR</text>
+            <!-- bladder -->
+            <path d="M8,22 Q18,20 28,22 L26,40 Q18,44 10,40 Z" fill="rgba(0,120,220,0.35)" stroke="rgba(0,180,255,0.4)" stroke-width="1">
+              <animate attributeName="d" dur="3s" repeatCount="indefinite"
+                values="M8,22 Q18,20 28,22 L26,40 Q18,44 10,40 Z;M8,24 Q18,21 28,24 L24,40 Q18,43 12,40 Z;M8,22 Q18,20 28,22 L26,40 Q18,44 10,40 Z"/>
+            </path>
+            <text x="18" y="34" text-anchor="middle" fill="rgba(0,180,255,0.7)" font-size="5" font-family="Share Tech Mono,monospace">WATER</text>
+            <ellipse cx="18" cy="42" rx="15" ry="5" fill="rgba(0,60,120,0.5)" stroke="rgba(0,150,220,0.5)" stroke-width="1.5"/>
+            <!-- pressure gauge needle -->
+            <circle cx="18" cy="6" r="3.5" fill="rgba(0,20,50,0.9)" stroke="rgba(0,200,255,0.6)" stroke-width="1"/>
+            <line x1="18" y1="6" x2="18" y2="3" stroke="#00c8ff" stroke-width="1.5" class="gauge-needle"/>
+          </svg>
+          <div>
+            <div class="pr-name">HP Tank</div>
+            <div class="pr-detail">500L Bladder</div>
+            <div class="pr-detail" style="margin-top:2px;">4.2 bar <span style="color:#00dc78;">▲</span></div>
+          </div>
+        </div>
+
+        <!-- Pressure Switch -->
+        <div class="pr-component" data-tip="Pressure Switch / Transmitter: Monitors system pressure. Triggers pump start at cut-in (3.5 bar) and stop at cut-out (5.5 bar).">
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <rect x="4" y="8" width="28" height="20" rx="3" fill="rgba(0,40,80,0.7)" stroke="rgba(0,150,220,0.4)" stroke-width="1.5"/>
+            <!-- gauge arc -->
+            <path d="M10,24 A10,10 0 0,1 26,24" fill="none" stroke="rgba(0,100,180,0.5)" stroke-width="2"/>
+            <path d="M10,24 A10,10 0 0,1 20,14" fill="none" stroke="#00dc78" stroke-width="2.5">
+              <animate attributeName="d" dur="3s" repeatCount="indefinite"
+                values="M10,24 A10,10 0 0,1 18,14;M10,24 A10,10 0 0,1 22,14.5;M10,24 A10,10 0 0,1 18,14"/>
+            </path>
+            <circle cx="18" cy="24" r="2" fill="#00c8ff"/>
+            <text x="18" y="32" text-anchor="middle" fill="#4a8faa" font-size="5" font-family="Share Tech Mono,monospace">PRESSURE</text>
+          </svg>
+          <div>
+            <div class="pr-name">Pressure Switch</div>
+            <div class="pr-detail">Cut-in: 3.5 bar</div>
+            <div class="pr-detail">Cut-out: 5.5 bar</div>
+          </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="pr-component" data-tip="Control Panel: AMF (Auto Mains Failure) panel with auto/manual pump selection, fault alarms, and generator transfer switch.">
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <rect x="3" y="3" width="30" height="30" rx="3" fill="rgba(0,20,50,0.8)" stroke="rgba(0,150,220,0.4)" stroke-width="1.5"/>
+            <circle cx="10" cy="12" r="3" style="fill:#00ff88; animation:blink 1.5s ease-in-out infinite;"/>
+            <circle cx="18" cy="12" r="3" fill="#ffb830" style="opacity:0.5;"/>
+            <circle cx="26" cy="12" r="3" fill="#ff4040" style="opacity:0.3;"/>
+            <rect x="7" y="19" width="22" height="2" rx="1" fill="rgba(0,180,255,0.3)"/>
+            <rect x="7" y="23" width="14" height="2" rx="1" fill="rgba(0,180,255,0.2)"/>
+            <rect x="7" y="27" width="18" height="2" rx="1" fill="rgba(0,180,255,0.15)"/>
+          </svg>
+          <div>
+            <div class="pr-name">Control Panel</div>
+            <div class="pr-detail">AMF · Auto/Manual</div>
+            <div style="font-size:0.62rem; color:#00dc78; margin-top:1px;">● ALL SYSTEMS OK</div>
+          </div>
+        </div>
+
+      </div><!-- pump-room-box -->
+    </div><!-- pump-room -->
+
+  </div><!-- flex row -->
+
+</div><!-- page-wrap -->
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// Floor data
+const floors = [
+  { id: 'B1', label: 'B1', name: 'Basement 1', zone: 'low',  pressure: '5.5 bar', fixtures: ['toilet','tap'], components: ['CV','M'], note: 'Pump room, cistern access' },
+  { id: 'G',  label: 'GF', name: 'Ground Floor', zone: 'low',  pressure: '5.2 bar', fixtures: ['toilet','tap','shower'], components: ['PRV','M'], note: 'Entry lobby, PRV reduces municipal pressure' },
+  { id: '1',  label: '1F', name: '1st Floor', zone: 'low',  pressure: '4.8 bar', fixtures: ['toilet','tap','shower','kitchen'], components: [], note: 'Residential / commercial units' },
+  { id: '2',  label: '2F', name: '2nd Floor', zone: 'low',  pressure: '4.5 bar', fixtures: ['toilet','tap','shower','kitchen'], components: [], note: '' },
+  { id: '3',  label: '3F', name: '3rd Floor', zone: 'low',  pressure: '4.2 bar', fixtures: ['toilet','tap','shower'], components: [], note: '' },
+  { id: '4',  label: '4F', name: '4th Floor', zone: 'low',  pressure: '3.9 bar', fixtures: ['toilet','tap','shower','kitchen'], components: [], note: '' },
+  { id: '5',  label: '5F', name: '5th Floor', zone: 'low',  pressure: '3.6 bar', fixtures: ['toilet','tap','shower'], components: ['PRV'], note: 'Zone 1 top — PRV maintains min pressure' },
+  { id: '6',  label: '6F', name: '6th Floor', zone: 'mid',  pressure: '4.8 bar', fixtures: ['toilet','tap','shower','kitchen'], components: ['BOOSTER'], note: 'Zone 2 starts — booster pump input' },
+  { id: '7',  label: '7F', name: '7th Floor', zone: 'mid',  pressure: '4.5 bar', fixtures: ['toilet','tap','shower'], components: [], note: '' },
+  { id: '8',  label: '8F', name: '8th Floor', zone: 'mid',  pressure: '4.2 bar', fixtures: ['toilet','tap','shower','kitchen'], components: [], note: '' },
+  { id: '9',  label: '9F', name: '9th Floor', zone: 'mid',  pressure: '3.9 bar', fixtures: ['toilet','tap','shower'], components: [], note: '' },
+  { id: '10', label: '10F', name: '10th Floor', zone: 'mid',  pressure: '3.6 bar', fixtures: ['toilet','tap','kitchen'], components: [], note: '' },
+  { id: '11', label: '11F', name: '11th Floor', zone: 'high', pressure: '4.5 bar', fixtures: ['toilet','tap','shower','kitchen'], components: ['BOOSTER'], note: 'Zone 3 starts — high-zone booster' },
+  { id: '12', label: '12F', name: '12th Floor', zone: 'high', pressure: '4.2 bar', fixtures: ['toilet','tap','shower'], components: [], note: '' },
+  { id: '13', label: '13F', name: '13th Floor', zone: 'high', pressure: '3.9 bar', fixtures: ['toilet','tap','shower','kitchen'], components: [], note: '' },
+  { id: '14', label: '14F', name: '14th Floor', zone: 'high', pressure: '3.6 bar', fixtures: ['toilet','tap','shower'], components: ['PRV'], note: 'Top floor PRV for pressure stability' },
+];
+
+const zoneColors = {
+  low:  { stripe: '#00dc78', text: '#00dc78', label: 'ZONE 1' },
+  mid:  { stripe: '#00aaff', text: '#00aaff', label: 'ZONE 2' },
+  high: { stripe: '#ff9a00', text: '#ff9a00', label: 'ZONE 3' },
+};
+
+const fixtureIcons = {
+  toilet: {
+    label: 'WC',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <ellipse cx="12" cy="14" rx="7" ry="6"/>
+      <path d="M5 14 Q5 20 12 21 Q19 20 19 14"/>
+      <rect x="8" y="4" width="8" height="5" rx="1"/>
+      <line x1="7" y1="9" x2="17" y2="9"/>
+    </svg>`
+  },
+  tap: {
+    label: 'Tap',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 12 L10 12 L10 8 L16 8"/>
+      <circle cx="16" cy="6" r="2"/>
+      <path d="M10 16 Q10 20 14 20 Q18 20 18 16 L18 12 L10 12 Z"/>
+      <line x1="10" y1="20" x2="14" y2="20"/>
+    </svg>`
+  },
+  shower: {
+    label: 'Shower',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 4 Q4 12 12 12"/>
+      <circle cx="14" cy="10" r="3"/>
+      <line x1="12" y1="13" x2="10" y2="18"/>
+      <line x1="14" y1="13" x2="14" y2="18"/>
+      <line x1="16" y1="13" x2="18" y2="18"/>
+      <line x1="10" y1="16" x2="8" y2="20"/>
+      <line x1="16" y1="16" x2="18" y2="20"/>
+    </svg>`
+  },
+  kitchen: {
+    label: 'Kitchen',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="4" y="8" width="16" height="12" rx="1"/>
+      <path d="M8 8 L8 5 L10 5"/>
+      <circle cx="9" cy="14" r="2"/>
+      <circle cx="15" cy="14" r="2"/>
+      <line x1="4" y1="11" x2="20" y2="11"/>
+    </svg>`
+  },
+};
+
+const building = document.getElementById('building');
+
+// Build floors bottom-up (array is top-to-bottom, flex-direction:column-reverse handles display)
+floors.forEach((f, i) => {
+  const zc = zoneColors[f.zone];
+  const isZoneStart = i === 0 || floors[i-1].zone !== f.zone;
+
+  const div = document.createElement('div');
+  div.className = 'floor';
+  div.style.background = f.zone === 'low' ? 'rgba(0,20,40,0.6)' :
+                          f.zone === 'mid' ? 'rgba(0,15,40,0.6)' :
+                                             'rgba(20,10,30,0.6)';
+
+  // Zone stripe
+  const stripe = `<div class="zone-stripe" style="background:${zc.stripe};opacity:0.7;"></div>`;
+
+  // Floor label
+  const flLabel = `<div class="floor-label">
+    <span class="fl-num">${f.label}</span>
+    <span style="color:${zc.text};font-size:0.55rem;">${zc.label}</span>
+  </div>`;
+
+  // Pipe column with animated riser
+  const pipeCol = `<div class="pipe-col">
+    <svg width="80" height="70" viewBox="0 0 80 70" class="pipe-svg" style="position:relative;">
+      <!-- Cold supply riser -->
+      <line x1="20" y1="0" x2="20" y2="70" stroke="rgba(0,150,220,0.25)" stroke-width="6"/>
+      <line x1="20" y1="0" x2="20" y2="70" stroke="#00c8ff" stroke-width="3"
+        stroke-dasharray="8 6" class="flow-supply"/>
+      <!-- Hot water riser -->
+      <line x1="34" y1="0" x2="34" y2="70" stroke="rgba(220,80,40,0.2)" stroke-width="4"/>
+      <line x1="34" y1="0" x2="34" y2="70" stroke="#ff6040" stroke-width="2"
+        stroke-dasharray="6 6" class="flow-supply" style="animation-duration:1.8s;"/>
+      <!-- Branch to floor (cold) -->
+      <line x1="20" y1="35" x2="60" y2="35" stroke="#ffd700" stroke-width="1.5"
+        stroke-dasharray="5 4"/>
+      <!-- Branch to floor (hot) -->
+      <line x1="34" y1="35" x2="60" y2="42" stroke="#ff9060" stroke-width="1.2"
+        stroke-dasharray="4 4"/>
+      <!-- Branch arrowhead -->
+      <polygon points="60,31 67,35 60,39" fill="#ffd700" opacity="0.7"/>
+    </svg>
+  </div>`;
+
+  // Components
+  let compsHtml = '';
+  f.components.forEach(c => {
+    if (c === 'PRV') compsHtml += `<div class="component-badge">⬡ PRV</div>`;
+    else if (c === 'CV') compsHtml += `<div class="component-badge green">⬡ CV</div>`;
+    else if (c === 'M') compsHtml += `<div class="component-badge blue">⬡ M</div>`;
+    else if (c === 'BOOSTER') compsHtml += `<div class="component-badge" style="background:rgba(255,80,200,0.1);border-color:rgba(255,80,200,0.4);color:#ff80d0;">⚙ BOOSTER</div>`;
+  });
+
+  // Fixtures
+  let fixHtml = '<div class="fixtures">';
+  f.fixtures.forEach(fx => {
+    const icon = fixtureIcons[fx];
+    if (icon) fixHtml += `<div class="fixture" title="${icon.label}">${icon.svg}<span>${icon.label}</span></div>`;
+  });
+  fixHtml += '</div>';
+
+  // Pressure chip
+  const chip = `<div class="pressure-chip">${f.pressure}</div>`;
+
+  div.innerHTML = `
+    ${stripe}
+    ${flLabel}
+    ${pipeCol}
+    <div class="floor-room">
+      <div style="flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        ${compsHtml}
+        ${fixHtml}
+        ${f.note ? `<span style="font-size:0.65rem;color:#3a6a8a;font-style:italic;">${f.note}</span>` : ''}
+      </div>
+      ${chip}
+    </div>
+  `;
+
+  building.appendChild(div);
+});
+
+// Tooltip
+const tooltip = document.getElementById('tooltip');
+document.querySelectorAll('.pr-component[data-tip]').forEach(el => {
+  el.addEventListener('mouseenter', e => {
+    tooltip.innerHTML = `<strong>${el.querySelector('.pr-name').textContent}</strong>${el.dataset.tip}`;
+    tooltip.style.display = 'block';
+  });
+  el.addEventListener('mousemove', e => {
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top  = (e.clientY - 10) + 'px';
+  });
+  el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+});
+</script>
+</body>
+</html>
